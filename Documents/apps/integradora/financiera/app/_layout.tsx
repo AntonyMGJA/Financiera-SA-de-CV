@@ -10,12 +10,7 @@ export default function RootLayout() {
   
   return (
     <ThemeProvider value={DefaultTheme}>
-      <Stack screenOptions={{
-      headerShown: false,
-    }}>
-
-
-        <Stack.Screen name='login' />
+      <Stack screenOptions={{headerShown: false,}}><Stack.Screen name='login' />
       </Stack>
     </ThemeProvider>
   );

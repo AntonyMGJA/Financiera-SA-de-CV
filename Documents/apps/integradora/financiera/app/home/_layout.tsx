@@ -1,14 +1,13 @@
+import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { Stack } from "expo-router";
 
 export default function AuthLayout(){
 
 
     return(
-        <Stack>
-            <Stack.Screen name="Home" options={{
-                title:"Ingresar",
-                headerShown:false
-            }}/>
-        </Stack>
+    <ThemeProvider value={DefaultTheme}>
+      <Stack screenOptions={{title: 'Home'}}><Stack.Screen name='home' />
+      </Stack>
+    </ThemeProvider>
     );
 }

@@ -1,12 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "@firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { initializeApp } from 'firebase/app';
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyBS0eagyFyDELEjGUpipcsW5rZjT195Mxo",
   authDomain: "aplicaciones-web-progres.firebaseapp.com",
@@ -16,20 +13,17 @@ const firebaseConfig = {
   appId: "1:377789109711:web:b22d0b7c50b53fef1e6eba"
 };
 
-// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 
 export default function LoginScreen() {
   const router = useRouter();
   const [users, setUsers] = useState('');
   const [pass, setPass] = useState(''); 
-  const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        setUsers(user);
         router.replace('/home');
       }
     });
@@ -44,9 +38,10 @@ export default function LoginScreen() {
     try {
       await signInWithEmailAndPassword(auth, users, pass);
       router.replace("/home");
-    } catch (e) {
+      alert("Login exitoso");
+    } catch (e: any) {
       console.error("Login failed: ", e.message);
-      if (e.code === 'auth/invalid-email' || e.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+      if (e.code === 'auth/invalid-email' || e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password') {
         console.log("Credenciales inválidas. Verifica tu correo y contraseña.");
       } else {
         console.log("Ocurrió un error al intentar iniciar sesión.");
@@ -76,6 +71,15 @@ export default function LoginScreen() {
       >
         <Text style={{ color: '#fff', textAlign: 'center', fontWeight: 'bold' }}>Entrar</Text>
       </TouchableOpacity>
+
+      <Text style={{ color: '#fff', marginTop: 20}}>
+        ¿No tienes una cuenta?
+        <TouchableOpacity style={{padding: 1, left:12,}} onPress={() => router.push("/registro")}>
+          <Text style={{color: '#3b82f6', fontWeight: 'bold', fontSize: 17}}>
+            Registrate
+          </Text>
+          </TouchableOpacity>
+      </Text>
     </View>
   );
 }

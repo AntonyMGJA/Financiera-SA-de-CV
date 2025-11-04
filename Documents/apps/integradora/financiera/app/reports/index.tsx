@@ -1,7 +1,7 @@
-import ReportsCuenta from '../../components/features/reports/aplications/screens/reports';
+import ReportesScreen from "@/components/features/reports/aplications/screens/reports"; '../../components/features/reports/aplications/screens/reports';
 
 export default function Reportscreen(){
     return <>
-        <ReportsCuenta/>
+        <ReportesScreen/>
     </>;
 }
