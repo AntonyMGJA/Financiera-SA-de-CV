@@ -31,6 +31,9 @@ const [prestamos, setPrestamos] = useState([]);
   const [editandoUsuario, setEditandoUsuario] = useState(false);
   const [editandoPrestamo, setEditandoPrestamo] = useState(false);
   const [prestamoActualId, setPrestamoActualId] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
+const [usuariosFiltrados, setUsuariosFiltrados] = useState([]);
+
 
   // Estados de formularios
   const [usuario, setUsuario] = useState({
@@ -58,6 +61,16 @@ const [prestamos, setPrestamos] = useState([]);
     const { data } = await supabase.from('Credito').select('*');
     setPrestamos(data || []);
   };
+
+  const obtenerUsuario = async () => {
+  const { data, error } = await supabase.from('Cliente').select('*');
+  if (error) {
+    console.log('❌ Error al obtener usuarios:', error);
+  } else {
+    setUsuarios(data);
+    setUsuariosFiltrados(data);
+  }
+};
 
     const eliminarPrestamo = async (id) => {
     await supabase.from('Credito').delete().eq('id', id);
@@ -148,13 +161,30 @@ const [prestamos, setPrestamos] = useState([]);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>👤 Administración de Usuarios</Text>
+      <Text style={styles.title}>👤 Administración de Clientes</Text>
+               <TextInput
+  style={styles.buscador}
+  placeholder="🔍 Buscar cliente por nombre, apellido o teléfono"
+  placeholderTextColor="#94a3b8"
+  value={busqueda}
+  onChangeText={(text) => {
+    setBusqueda(text);
+
+    const filtrados = usuarios.filter((u) =>
+      `${u.nombres} ${u.apellido} ${u.id}`
+        .toLowerCase()
+        .includes(text.toLowerCase())
+    );
+
+    setUsuariosFiltrados(filtrados);
+  }}
+/>
 
       <TouchableOpacity
         style={styles.btnAgregar}
         onPress={() => setModalUsuarioVisible(true)}
       >
-        <Text style={styles.btnText}>➕ Agregar Usuario</Text>
+        <Text style={styles.btnText}>➕ Agregar Clientes</Text>
       </TouchableOpacity>
 
       {/* =================== MODAL LISTA PRÉSTAMOS =================== */}
@@ -164,7 +194,7 @@ const [prestamos, setPrestamos] = useState([]);
             <Text style={styles.modalTitle}>💰 Lista de Préstamos</Text>
 
             <FlatList
-              data={prestamos}
+              data={usuariosFiltrados}
               keyExtractor={(item) => item.id.toString()}
               renderItem={({ item }) => (
                 <View style={styles.card}>
@@ -237,7 +267,7 @@ const [prestamos, setPrestamos] = useState([]);
       >
         <View style={styles.overlay}>
           <View style={styles.modalContainer}>
-            <Text style={styles.modalTitle}>Agregar Usuario</Text>
+            <Text style={styles.modalTitle}>Agregar Cliente</Text>
 
             <ScrollView>
               <TextInput
@@ -361,6 +391,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     textAlign: 'center',
   },
+  buscador: {
+  backgroundColor: '#334155',
+  color: '#fff',
+  padding: 12,
+  borderRadius: 10,
+  marginVertical: 10,
+  fontSize: 15,
+},
   subtitle: {
     color: '#cbd5e1',
     fontSize: 16,

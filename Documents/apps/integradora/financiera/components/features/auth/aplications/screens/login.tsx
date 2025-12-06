@@ -1,7 +1,9 @@
+
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "@firebase/auth";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAuth, onAuthStateChanged,signInWithEmailAndPassword } from "firebase/auth";
 import { initializeApp } from 'firebase/app';
 
 const firebaseConfig = {
@@ -27,27 +29,30 @@ export default function LoginScreen() {
         router.replace('/home');
       }
     });
+
     return unsubscribe;
   }, []);
 
-  const handleLogin = async() => {
-    if (!users && !pass) {
-      alert("Campos vacios")
-    }
+  const handleLogin = async () => {
+  if (!users || !pass) {
+    alert("Campos vacíos");
+    return;
+  }
 
-    try {
-      await signInWithEmailAndPassword(auth, users, pass);
-      router.replace("/home");
-      alert("Login exitoso");
-    } catch (e: any) {
-      console.error("Login failed: ", e.message);
-      if (e.code === 'auth/invalid-email' || e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password') {
-        console.log("Credenciales inválidas. Verifica tu correo y contraseña.");
-      } else {
-        console.log("Ocurrió un error al intentar iniciar sesión.");
-      }
-    }
-  };
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, users, pass);
+
+    // ✅ Guardar correo en almacenamiento local
+    await AsyncStorage.setItem('userEmail', userCredential.user.email ?? '');
+
+    alert("Inicio de sesión exitoso");
+    router.replace("/");
+
+  } catch (e: any) {
+    console.error("Login failed: ", e.message);
+    alert("Credenciales incorrectas");
+  }
+};
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0f172a', padding: 20 }}>

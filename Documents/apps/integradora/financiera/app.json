@@ -9,7 +9,14 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Requiero acceso a tu ubucacion",
+        "NSLocationAlwaysUsageDescription": "Requiero acceso a tu ubicacion para actualizacion continuas",
+        "NSContactsUsageDescription": "Requiero acceso a tus contactos",
+        "NSCameraUsageDescription": "Requiero acceso a tu camara",
+        "NSPhotoLibraryUsageDescription": "Requiero acceso a tu galeria de fotos"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +26,17 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permissions.INTERNET",
+        "android.permissions.ACCESS_FINE_LOCATION",
+        "android.permissions.ACCESS_COARSE_LOCATION",
+        "android.permissions.READ_CONTACTS",
+        "android.permissions.SCHEDULE_EXACT_ALARM",
+        "android.permissions.CAMARA",
+        "android.permissions.READ_EXTERNAL_STORAGE"
+      ],
+      "package": "com.antonio_martinez.financiera"
     },
     "web": {
       "output": "static",
@@ -43,6 +60,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8bb3c031-1605-43c5-afe3-86fbe2ca61a7"
+      }
+    },
+    "owner": "antonio_martinez"
   }
 }

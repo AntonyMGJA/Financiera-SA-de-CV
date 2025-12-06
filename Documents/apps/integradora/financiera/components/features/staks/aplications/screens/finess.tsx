@@ -26,22 +26,24 @@ export default function EstadoFinanciero() {
     try {
       const { data, error } = await supabase
       .from('Cliente')
-      .select(`
+      .select(`id,
+    nombres,
+    apellido,
+    telefono,
+    usuario,
+    Credito (
+      id,
+      monto,
+      estado,
+      referencia,
+      created_at,
+      fechafinal,
+      Pagos (
         id,
-        nombres,
-        apellido,
-        telefono,
-        usuario,
-        Credito (
-          id,
-          monto,
-          estado,
-          referencia,
-          created_at,
-          fechafinal,
-          Pagos (monto, creditoId)
-        )
-      `);
+        monto,
+        created_at
+      )
+    )`);
 
       if (error) throw error;
 
@@ -61,6 +63,8 @@ export default function EstadoFinanciero() {
           fechaCredito: new Date(credito.created_at).toLocaleDateString(),
           fechaVencimiento: credito.fechafinal,
           creditoId: credito.id,
+          pagos: credito.Pagos || [],
+          creditoMonto: credito.monto,
         };
       }).filter(Boolean);
 
@@ -330,6 +334,38 @@ export default function EstadoFinanciero() {
                 marginBottom: 15,
               }}
             />
+
+              {clienteSeleccionado?.pagos?.length > 0 && (
+              <>
+                <Text style={{ color: '#60a5fa', marginBottom: 8, fontSize: 16 }}>
+                  📄 Pagos registrados
+                </Text>
+
+                <FlatList
+                  data={clienteSeleccionado.pagos}
+                  keyExtractor={(item) => item.id.toString()}
+                  style={{ maxHeight: 180 }}
+                  renderItem={({ item, index }) => (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        paddingVertical: 6,
+                        borderBottomWidth: 0.5,
+                        borderBottomColor: '#334155',
+                      }}
+                    >
+                      <Text style={{ color: '#cbd5e1' }}>
+                        #{index + 1} · {new Date(item.created_at).toLocaleDateString()}
+                      </Text>
+                      <Text style={{ color: '#22c55e', fontWeight: 'bold' }}>
+                        ${item.monto.toFixed(2)}
+                      </Text>
+                    </View>
+                  )}
+                />
+              </>
+            )}
 
             <TouchableOpacity
               onPress={realizarPago}
